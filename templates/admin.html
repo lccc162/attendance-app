@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; padding: 20px; }
+        .container { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h2 { margin-bottom: 20px; color: #343a40; }
+        .img-thumbnail { width: 100px; height: auto; cursor: pointer; }
+        .table th { background-color: #343a40; color: white; }
+        
+        @media print {
+            .no-print { display: none !important; }
+            .container { box-shadow: none; border: none; padding: 0; width: 100%; max-width: 100%; }
+            body { background-color: white; padding: 0; }
+            .table th { background-color: #f8f9fa !important; color: black !important; }
+            a[href]:after { content: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-2 no-print">
+        <h2>لوحة التحكم بالمشرف</h2>
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <button onclick="window.print()" class="btn btn-secondary"><i class="bi bi-printer"></i> طباعة</button>
+            <a href="/dashboard" class="btn btn-info text-white"><i class="bi bi-graph-up"></i> لوحة المؤشرات</a>
+            <a href="/settings" class="btn btn-primary"><i class="bi bi-gear-fill"></i> الإعدادات</a>
+            <a href="/export_csv" class="btn btn-success"><i class="bi bi-file-earmark-excel-fill"></i> تصدير إلى Excel</a>
+            <a href="/logout" class="btn btn-danger"><i class="bi bi-box-arrow-right"></i> خروج</a>
+        </div>
+    </div>
+    
+    <div class="d-none d-print-block text-center mb-4">
+        <h2>تقرير الحضور والانصراف</h2>
+        <p>تاريخ التقرير: <script>document.write(new Date().toLocaleDateString('ar-SA'));</script></p>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-header">حضور (Check-in)</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ stats.check_in }}</h5>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-header">انصراف (Check-out)</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ stats.check_out }}</h5>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-danger mb-3">
+                <div class="card-header">خارج النطاق (Out of Range)</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ stats.out_of_range }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>اسم الموظف</th>
+                    <th>النوع</th>
+                    <th>التواريخ والوقت</th>
+                    <th>الموقع (GPS)</th>
+                    <th>الحالة</th>
+                    <th>الصورة</th>
+                    <th class="no-print">إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr class="{{ 'table-danger' if log.status and 'Out' in log.status else '' }}">
+                    <td>{{ log.id }}</td>
+                    <td>{{ log.employee_name }}</td>
+                    <td>
+                        {% if log.type == 'Check-in' %}
+                            <span class="badge bg-success">حضور</span>
+                        {% elif log.type == 'Check-out' %}
+                            <span class="badge bg-warning text-dark">انصراف</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ log.type }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ log.timestamp }}</td>
+                    <td>
+                        {% if log.latitude and log.longitude %}
+                            <a href="https://www.google.com/maps?q={{ log.latitude }},{{ log.longitude }}" target="_blank" class="btn btn-sm btn-info text-white">
+                                عرض الموقع
+                            </a>
+                        {% else %}
+                            <span class="text-muted">غير متوفر</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if log.status %}
+                            {{ log.status }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if log.image_path %}
+                            <a href="{{ log.image_path }}" target="_blank">
+                                <img src="{{ log.image_path }}" class="img-thumbnail" alt="صورة الحضور">
+                            </a>
+                        {% else %}
+                            <span class="text-muted">لا توجد صورة</span>
+                        {% endif %}
+                    </td>
+                    <td class="no-print">
+                        <a href="/logs/delete/{{ log.id }}" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد من حذف هذا السجل؟')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">لا توجد سجلات حتى الآن</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

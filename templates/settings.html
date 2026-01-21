@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إعدادات النظام</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; padding: 20px; }
+        .container { max-width: 800px; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h2 { margin-bottom: 30px; color: #343a40; border-bottom: 2px solid #dee2e6; padding-bottom: 10px; }
+        .form-section { margin-bottom: 30px; }
+        .form-section h4 { margin-bottom: 20px; color: #495057; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-2">
+        <h2><i class="bi bi-gear-fill"></i> إعدادات النظام</h2>
+        <a href="/admin" class="btn btn-secondary"><i class="bi bi-arrow-right"></i> عودة للوحة التحكم</a>
+    </div>
+
+    {% if message %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <div class="form-section p-3 border rounded bg-light mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <h4 class="mb-0"><i class="bi bi-people"></i> إدارة الموظفين</h4>
+            <a href="/employees" class="btn btn-primary w-100 w-md-auto">
+                <i class="bi bi-person-plus-fill"></i> إدارة الموظفين
+            </a>
+        </div>
+        <p class="text-muted mt-2 mb-0">إدارة سجلات الموظفين، الأرقام الوظيفية، وصور المطابقة.</p>
+    </div>
+
+    <div class="form-section p-3 border rounded bg-light mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <h4 class="mb-0"><i class="bi bi-geo-alt-fill"></i> إدارة المواقع والفروع</h4>
+            <a href="/locations" class="btn btn-success w-100 w-md-auto">
+                <i class="bi bi-plus-circle-dotted"></i> إدارة المواقع
+            </a>
+        </div>
+        <p class="text-muted mt-2 mb-0">إضافة وتعديل مواقع الفروع والأقسام وتحديد إحداثياتها الجغرافية.</p>
+    </div>
+
+    <div class="form-section p-3 border rounded bg-light mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <h4 class="mb-0"><i class="bi bi-clock-history"></i> إدارة الورديات</h4>
+            <a href="/shifts" class="btn btn-warning w-100 w-md-auto">
+                <i class="bi bi-calendar-check"></i> إدارة الورديات
+            </a>
+        </div>
+        <p class="text-muted mt-2 mb-0">إدارة مواعيد العمل (أوقات الحضور والانصراف) وفترات السماح.</p>
+    </div>
+
+    <form method="POST">
+        <div class="form-section">
+            <h4><i class="bi bi-building"></i> إعدادات عامة</h4>
+            <div class="mb-3">
+                <label for="company_name" class="form-label">اسم الشركة / النظام</label>
+                <input type="text" class="form-control" id="company_name" name="company_name" value="{{ settings['company_name'] }}" required>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h4><i class="bi bi-geo-alt"></i> إعدادات الموقع الجغرافي (Geofencing)</h4>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="office_lat" class="form-label">خط العرض (Latitude)</label>
+                    <input type="number" step="any" class="form-control" id="office_lat" name="office_lat" value="{{ settings['office_lat'] }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="office_lon" class="form-label">خط الطول (Longitude)</label>
+                    <input type="number" step="any" class="form-control" id="office_lon" name="office_lon" value="{{ settings['office_lon'] }}" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="allowed_radius" class="form-label">نصف القطر المسموح (بالمتر)</label>
+                <input type="number" class="form-control" id="allowed_radius" name="allowed_radius" value="{{ settings['allowed_radius'] }}" required>
+                <div class="form-text">المسافة القصوى المسموحة للموظف للتسجيل بعيداً عن مركز الشركة.</div>
+            </div>
+            <div class="mb-3">
+                <button type="button" class="btn btn-info text-white btn-sm" onclick="getCurrentLocation()">
+                    <i class="bi bi-crosshair"></i> استخدام موقعي الحالي كمركز للشركة
+                </button>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h4><i class="bi bi-shield-lock"></i> إعدادات الأمان</h4>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="face_detection_enabled" name="face_detection_enabled" {% if settings['face_detection_enabled'] %}checked{% endif %}>
+                <label class="form-check-label" for="face_detection_enabled">تفعيل التحقق من الوجه (Face Detection)</label>
+                <div class="form-text">عند التفعيل، سيقوم النظام بالتحقق من وجود وجه في الصورة الملتقطة.</div>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-save"></i> حفظ الإعدادات</button>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function getCurrentLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                document.getElementById('office_lat').value = position.coords.latitude;
+                document.getElementById('office_lon').value = position.coords.longitude;
+                alert("تم تحديث الإحداثيات بنجاح! لا تنس حفظ الإعدادات.");
+            }, function(error) {
+                alert("فشل في تحديد الموقع: " + error.message);
+            });
+        } else {
+            alert("المتصفح لا يدعم تحديد الموقع.");
+        }
+    }
+</script>
+</body>
+</html>

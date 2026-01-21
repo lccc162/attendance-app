@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل بيانات الموظف</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; padding: 20px; }
+        .container { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); max-width: 800px; }
+        h2 { margin-bottom: 20px; color: #343a40; }
+        .img-thumbnail { width: 150px; height: 150px; object-fit: cover; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-2">
+        <h2>تعديل بيانات الموظف: {{ employee.name }}</h2>
+        <a href="/employees" class="btn btn-secondary"><i class="bi bi-arrow-right"></i> عودة للقائمة</a>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <form action="/employees/edit/{{ employee.id }}" method="post" enctype="multipart/form-data">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="name" class="form-label">اسم الموظف</label>
+                <input type="text" class="form-control" id="name" name="name" value="{{ employee.name }}" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="emp_id" class="form-label">الرقم الوظيفي</label>
+                <input type="text" class="form-control" id="emp_id" name="emp_id" value="{{ employee.emp_id }}" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="job_title" class="form-label">المسمى الوظيفي</label>
+                <input type="text" class="form-control" id="job_title" name="job_title" value="{{ employee.job_title }}">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="pin_code" class="form-label">الرمز السري</label>
+                <input type="password" class="form-control" id="pin_code" name="pin_code" value="{{ employee.pin_code }}" placeholder="اتركه فارغاً إذا لم ترغب بتغييره">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="shift_id" class="form-label">الوردية</label>
+                <select class="form-select" id="shift_id" name="shift_id">
+                    <option value="">بدون وردية</option>
+                    {% for shift in shifts %}
+                    <option value="{{ shift.id }}" {% if employee.shift_id == shift.id %}selected{% endif %}>{{ shift.name }} ({{ shift.start_time }} - {{ shift.end_time }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="photo" class="form-label">الصورة الشخصية (اختياري لتحديث الصورة)</label>
+                <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                {% if employee.photo_path %}
+                <div class="mt-2">
+                    <p class="text-muted small">الصورة الحالية:</p>
+                    <img src="/{{ employee.photo_path }}" class="img-thumbnail rounded-circle" alt="الصورة الحالية">
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+            <a href="/employees" class="btn btn-secondary me-md-2">إلغاء</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> حفظ التغييرات</button>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

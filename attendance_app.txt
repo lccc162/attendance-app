@@ -1,0 +1,6 @@
+attendance_app/
+├── app.py                # كود البايثون الرئيسي
+├── templates/
+│   └── index.html        # واجهة المستخدم
+└── static/
+    └── uploads/          # (فارغ) سيتم حفظ الصور هنا

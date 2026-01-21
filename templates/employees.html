@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الموظفين</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; padding: 20px; }
+        .container { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h2 { margin-bottom: 20px; color: #343a40; }
+        .img-thumbnail { width: 80px; height: 80px; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-2">
+        <h2>إدارة الموظفين</h2>
+        <a href="/settings" class="btn btn-secondary"><i class="bi bi-arrow-right"></i> عودة للإعدادات</a>
+    </div>
+
+    {% if message %}
+    <div class="alert alert-success">{{ message }}</div>
+    {% endif %}
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">إضافة موظف جديد</div>
+        <div class="card-body">
+            <form action="/employees" method="post" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="name" class="form-label">اسم الموظف</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="emp_id" class="form-label">الرقم الوظيفي</label>
+                        <input type="text" class="form-control" id="emp_id" name="emp_id" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="job_title" class="form-label">المسمى الوظيفي</label>
+                        <input type="text" class="form-control" id="job_title" name="job_title">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label for="pin_code" class="form-label">الرمز السري</label>
+                        <input type="password" class="form-control" id="pin_code" name="pin_code" placeholder="اختياري">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="shift_id" class="form-label">الوردية</label>
+                        <select class="form-select" id="shift_id" name="shift_id">
+                            <option value="">بدون وردية</option>
+                            {% for shift in shifts %}
+                            <option value="{{ shift.id }}">{{ shift.name }} ({{ shift.start_time }} - {{ shift.end_time }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label for="photo" class="form-label">الصورة الشخصية</label>
+                        <input type="file" class="form-control" id="photo" name="photo" accept="image/*" required>
+                    </div>
+                </div>
+                <div class="d-grid gap-2 d-md-block">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-plus-circle"></i> إضافة موظف</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <h3>قائمة الموظفين</h3>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>الصورة</th>
+                    <th>الرقم الوظيفي</th>
+                    <th>الاسم</th>
+                    <th>المسمى الوظيفي</th>
+                    <th>الرمز السري</th>
+                    <th>الوردية</th>
+                    <th>تاريخ الإضافة</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in employees %}
+                <tr>
+                    <td>
+                        {% if employee.photo_path %}
+                        <img src="{{ employee.photo_path }}" class="img-thumbnail rounded-circle">
+                        {% else %}
+                        <span class="text-muted">لا توجد صورة</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ employee.emp_id }}</td>
+                    <td>{{ employee.name }}</td>
+                    <td>{{ employee.job_title }}</td>
+                    <td>
+                        {% if employee.pin_code %}
+                        <span class="badge bg-success">مفعل</span>
+                        {% else %}
+                        <span class="badge bg-secondary">غير مفعل</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if employee.shift_name %}
+                        <span class="badge bg-info text-dark">{{ employee.shift_name }}</span>
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ employee.created_at }}</td>
+                    <td>
+                        <a href="/employees/edit/{{ employee.id }}" class="btn btn-sm btn-warning">
+                            <i class="bi bi-pencil-square"></i> تعديل
+                        </a>
+                        <a href="/employees/delete/{{ employee.id }}" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد من حذف هذا الموظف؟')">
+                            <i class="bi bi-trash"></i> حذف
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">لا يوجد موظفين مسجلين</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
